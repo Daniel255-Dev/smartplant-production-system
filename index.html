@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartPlant - Plataforma Integral de Gestión Productiva</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        :root {
+            --darker: #31470B;
+            --eco-dark-green: #636B2F;
+            --eco-bright-green: #96ac60;
+            --eco-light-bg: #f4f7f6;
+            --surface-dark: #1e2520;
+            --text-light: #adb5bd;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--eco-light-bg);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .eco-brand {
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--eco-dark-green);
+            letter-spacing: -0.5px;
+        }
+
+        .bg-eco {
+            background-color: var(--eco-dark-green) !important;
+        }
+
+        .text-eco {
+            color: var(--eco-dark-green);
+        }
+
+        .btn-eco {
+            background-color: var(--eco-bright-green);
+            color: white;
+            border: none;
+            transition: all 0.3s ease-in-out;
+            font-weight: 600;
+        }
+
+        .btn-eco:hover {
+            background-color: var(--darker);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(75, 148, 35, 0.3);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--darker) 0%, var(--eco-dark-green) 100%);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar {
+            background-color: var(--surface-dark) !important;
+            position: sticky;
+            top: 56px;
+            max-height: calc(100vh - 56px);
+            overflow-y: auto;
+        }
+
+        .sidebar .nav-link {
+            font-size: 0.95rem;
+            font-weight: 500;
+            padding: 12px 16px;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            color: var(--text-light) !important;
+            margin: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(150, 172, 96, 0.15);
+            color: var(--eco-bright-green) !important;
+            border-left-color: var(--eco-bright-green);
+        }
+
+        .sidebar .nav-link.active {
+            background-color: rgba(75, 148, 35, 0.2) !important;
+            color: var(--eco-bright-green) !important;
+            border-left-color: var(--eco-bright-green);
+            font-weight: 700;
+        }
+
+        .content-section {
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .kpi-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--eco-bright-green);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .kpi-card.success { border-left-color: #198754; }
+        .kpi-card.primary { border-left-color: #0d6efd; }
+        .kpi-card.warning { border-left-color: #ffc107; }
+        .kpi-card.danger { border-left-color: #dc3545; }
+        .kpi-card.info { border-left-color: #0dcaf0; }
+
+        .kpi-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--eco-dark-green);
+            line-height: 1;
+        }
+
+        .kpi-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-bottom: 15px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .table-eco {
+            font-size: 0.95rem;
+        }
+
+        .table-eco thead {
+            background-color: var(--eco-dark-green);
+            color: white;
+        }
+
+        .table-eco tbody tr:hover {
+            background-color: rgba(150, 172, 96, 0.1);
+        }
+
+        .badge-status {
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .role-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--eco-bright-green);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .role-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .role-card.admin { border-top-color: #dc3545; }
+        .role-card.director { border-top-color: #ffc107; }
+        .role-card.gerente { border-top-color: #0dcaf0; }
+        .role-card.jefe { border-top-color: #0d6efd; }
+        .role-card.coordinador { border-top-color: #198754; }
+        .role-card.supervisor { border-top-color: #6f42c1; }
+        .role-card.operario { border-top-color: #20c997; }
+
+        .role-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .permission-matrix {
+            font-size: 0.9rem;
+        }
+
+        .permission-matrix td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .permission-check {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .permission-x {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, #96ac60 0%, #636B2F 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .insight-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+        }
+
+        .insight-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .alert-custom {
+            border-radius: 12px;
+            border: none;
+            padding: 15px 20px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: var(--eco-bright-green);
+            border-radius: 4px;
+        }
+
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+            background: #3b741b;
+        }
+
+        .org-chart {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .org-box {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--eco-bright-green) 0%, var(--eco-dark-green) 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .benchmark-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--eco-bright-green);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .benchmark-card:hover {
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .benchmark-rank {
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--eco-dark-green);
+            margin-right: 20px;
+        }
+
+        .benchmark-progress {
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .benchmark-value {
+            font-weight: 700;
+            color: var(--eco-dark-green);
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                top: auto;
+                max-height: none;
+            }
+
+            .kpi-card {
+                margin-bottom: 15px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            .eco-brand {
+                font-size: 1.3rem;
+            }
+        }
+
+        .main-container {
+            padding: 30px 20px;
+        }
+
+        .section-title {
+            color: var(--eco-dark-green);
+            font-weight: 800;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            border-bottom: 3px solid var(--eco-bright-green);
+            padding-bottom: 15px;
+        }
+
+        .innovation-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .recommendation-box {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            border-left: 4px solid #4caf50;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .recommendation-box:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.2);
+        }
+
+        .recommendation-savings {
+            color: #2e7d32;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .risk-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .risk-high { background-color: #dc3545; }
+        .risk-medium { background-color: #ffc107; }
+        .risk-low { background-color: #198754; }
+    </style>
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="bi bi-shield-shaded me-2" style="font-size: 1.5rem; color: #ffc107;"></i>
+                <span class="eco-brand">SmartPlant</span>
+            </a>
+            <span class="navbar-text text-light ms-auto me-3" style="font-size: 0.9rem;">
+                <i class="bi bi-clock me-1"></i>
+                <span id="current-time"></span>
+            </span>
+            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalConfiguracion">
+                <i class="bi bi-gear"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row" style="min-height: calc(100vh - 56px);">
+            <!-- SIDEBAR -->
+            <nav class="col-lg-2 bg-dark sidebar p-3 scrollbar-custom">
+                <div class="mb-4">
+                    <h6 class="text-light fw-bold mb-3 mt-3">MENÚ PRINCIPAL</h6>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link active" href="#" data-target="sec-dashboard"><i class="bi bi-speedometer2 me-2"></i>Panel de operaciones</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-target="sec-produccion"><i class="bi bi-graph-up-arrow me-2"></i>Gestión de Producción</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-target="sec-inventario"><i class="bi bi-gear-wide-connected me-2"></i>Inventario</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-target="sec-usuarios"><i class="bi bi-people me-2"></i>Usuarios</a></li>
+                </ul>
+
+                <hr class="bg-secondary my-4">
+
+                <div class="mb-4">
+                    <h6 class="text-light fw-bold mb-3">INTELIGENCIA</h6>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="#" data-target="sec-inteligencia"><i class="bi bi-lightbulb me-2"></i>Centro Inteligente</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-target="sec-consultoría"><i class="bi bi-chat-dots me-2"></i>Consultoría IA</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-target="sec-benchmark"><i class="bi bi-trophy me-2"></i>Benchmark</a></li>
+                </ul>
+
+                <hr class="bg-secondary my-4">
+
+                <div class="mb-4">
+                    <h6 class="text-light fw-bold mb-3">CONFIGURACIÓN</h6>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item"><a class="nav-link" href="#" data-target="sec-roles"><i class="bi bi-person-badge me-2"></i>Alcances y Roles</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" data-target="sec-base-datos"><i class="bi bi-database me-2"></i>Base de Datos</a></li>
+                </ul>
+            </nav>
+
+            <!-- MAIN CONTENT -->
+            <main class="col-lg-10 main-container">
+
+                <!-- Panel de operaciones -->
+                <section id="sec-dashboard" class="content-section">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="section-title mb-0">Panel de operaciones</h1>
+                        <button class="btn btn-eco btn-sm" onclick="actualizarDatos()"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
+                    </div>
+
+                    <div class="alert alert-success alert-custom" role="alert">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        <strong>Centro de Control Integral</strong> - Monitoreo en tiempo real de operaciones productivas
+                    </div>
+
+                    <!-- KPIs ROW 1 -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="kpi-card success">
+                                <div class="kpi-value" id="kpi1">4,850</div>
+                                <div class="kpi-label">Producción Total (Unidades)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card primary">
+                                <div class="kpi-value" id="kpi2">94.8</div>
+                                <div class="kpi-label">Eficiencia Operativa (%)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card warning">
+                                <div class="kpi-value" id="kpi3">2,420</div>
+                                <div class="kpi-label">Consumo Eléctrico (kW/h)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card danger">
+                                <div class="kpi-value" id="kpi4">2.1</div>
+                                <div class="kpi-label">Horas Inactivas (h)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KPIs ROW 2 -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="kpi-card info">
+                                <div class="kpi-value" id="kpi5">3</div>
+                                <div class="kpi-label">Líneas Activas</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card success">
+                                <div class="kpi-value" id="kpi6">87.3</div>
+                                <div class="kpi-label">Calidad Producto (%)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card primary">
+                                <div class="kpi-value" id="kpi7">98.2</div>
+                                <div class="kpi-label">Disponibilidad (%)</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="kpi-card warning">
+                                <div class="kpi-value" id="kpi8">15.2</div>
+                                <div class="kpi-label">Proyección % Crecimiento</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CHARTS ROW -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-lg-8">
+                            <div class="card p-4">
+                                <h5 class="fw-bold text-eco mb-3"><i class="bi bi-graph-up me-2"></i>Producción Histórica (Últimos 7 Días)</h5>
+                                <div class="chart-container">
+                                    <canvas id="chartProduccion"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card p-4">
+                                <h5 class="fw-bold text-eco mb-3"><i class="bi bi-pie-chart me-2"></i>Distribución por Línea</h5>
+                                <div class="chart-container">
+                                    <canvas id="chartLineas"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STATS ROW -->
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="card p-4">
+                                <h5 class="fw-bold text-eco mb-3"><i class="bi bi-speedometer2 me-2"></i>Indicadores de Eficiencia</h5>
+                                <div class="chart-container">
+                                    <canvas id="chartEficiencia"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card p-4">
+                                <h5 class="fw-bold text-eco mb-3"><i class="bi bi-bar-chart me-2"></i>Consumo vs Producción</h5>
+                                <div class="chart-container">
+                                    <canvas id="chartConsumo"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- GESTIÓN DE PRODUCCIÓN -->
+                <section id="sec-produccion" class="content-section d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="section-title mb-0">Gestión de Producción</h1>
+                        <button class="btn btn-eco btn-sm" data-bs-toggle="modal" data-bs-target="#modalProduccion"><i class="bi bi-plus-circle me-1"></i>Nuevo Registro</button>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card p-3 text-center">
+                                <div class="text-muted small">Línea A - Producción</div>
+                                <div class="fs-4 fw-bold text-eco">1,620 Unidades</div>
+                                <small class="text-success"><i class="bi bi-arrow-up"></i> +12%</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 text-center">
+                                <div class="text-muted small">Línea B - Producción</div>
+                                <div class="fs-4 fw-bold text-eco">1,540 Unidades</div>
+                                <small class="text-warning"><i class="bi bi-dash"></i> -3%</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 text-center">
+                                <div class="text-muted small">Línea C - Producción</div>
+                                <div class="fs-4 fw-bold text-eco">1,690 Unidades</div>
+                                <small class="text-success"><i class="bi bi-arrow-up"></i> +8%</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-4">
+                        <h5 class="fw-bold text-eco mb-3">Registro de Producción Diaria</h5>
+                        <div class="table-responsive">
+                            <table class="table table-eco table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Línea</th>
+                                        <th>Producción (Unidades)</th>
+                                        <th>Energía (kW/h)</th>
+                                        <th>Eficiencia (%)</th>
+                                        <th>Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaProduccion">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">Cargando datos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- INVENTARIO -->
+                <section id="sec-inventario" class="content-section d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="section-title mb-0">Control de Inventario</h1>
+                        <button class="btn btn-eco btn-sm" data-bs-toggle="modal" data-bs-target="#modalInventario"><i class="bi bi-plus-circle me-1"></i>Nuevo Activo</button>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="card p-3 border-start border-success border-4">
+                                <div class="text-muted small">Máquinas Operativas</div>
+                                <div class="fs-4 fw-bold text-success">8</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 border-start border-warning border-4">
+                                <div class="text-muted small">En Mantenimiento</div>
+                                <div class="fs-4 fw-bold text-warning">2</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card p-3 border-start border-danger border-4">
+                                <div class="text-muted small">Fuera de Servicio</div>
+                                <div class="fs-4 fw-bold text-danger">1</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card p-4">
+                        <h5 class="fw-bold text-eco mb-3">Listado de Activos</h5>
+                        <div class="table-responsive">
+                            <table class="table table-eco table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Máquina</th>
+                                        <th>Ubicación</th>
+                                        <th>Estado</th>
+                                        <th>Última Revisión</th>
+                                        <th>Próximo Mantenimiento</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaInventario">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">Cargando datos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- USUARIOS -->
+                <section id="sec-usuarios" class="content-section d-none">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="section-title mb-0">Gestión de Usuarios</h1>
+                        <button class="btn btn-eco btn-sm" data-bs-toggle="modal" data-bs-target="#modalUsuario"><i class="bi bi-plus-circle me-1"></i>Nuevo Usuario</button>
+                    </div>
+
+                    <div class="card p-4">
+                        <h5 class="fw-bold text-eco mb-3">Usuarios del Sistema</h5>
+                        <div class="table-responsive">
+                            <table class="table table-eco table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Usuario</th>
+                                        <th>Rol</th>
+                                        <th>Email</th>
+                                        <th>Estado</th>
+                                        <th>Última Sesión</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaUsuarios">
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted">Cargando datos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CENTRO DE INTELIGENCIA PRODUCTIVA -->
+                <section id="sec-inteligencia" class="content-section d-none">
+                    <div class="mb-4">
+                        <h1 class="section-title">Centro de Inteligencia Productiva</h1>
+                        <span class="innovation-badge"><i class="bi bi-star-fill me-1"></i>Sistema de análisis inteligente</span>
+                    </div>
+
+                    <div class="alert alert-info alert-custom">
+                        <i class="bi bi-lightning-fill me-2"></i>
+                        <strong>Sistema de Predicción Avanzada</strong> - Análisis predictivo mediante machine learning simulado
+                    </div>
+
+                    <!-- PREDICCIÓN -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-6">
+                            <div class="card p-4">
+                                <h5 class="fw-bold text-eco mb-3"><i class="bi bi-graph-up-arrow me-2"></i>Predicción de Producción (7 Días)</h5>
+                                <div class="chart-container">
+                                    <canvas id="chartPronostico"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card p-4">
+                                <h5 class="fw-bold text-eco mb-3"><i class="bi bi-exclamation-diamond me-2"></i>Detección de Anomalías</h5>
+                                <div class="chart-container">
+                                    <canvas id="chartAnomalias"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INSIGHTS -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="insight-card">
+                                <div class="insight-value">+18.5%</div>
+                                <div class="insight-label">Proyección Crecimiento Producción</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="insight-card">
+                                <div class="insight-value">3 Días</div>
+                                <div class="insight-label">Mantenimiento Preventivo Próximo</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="insight-card">
+                                <div class="insight-value">12%</div>
+                                <div class="insight-label">Reducción Consumo Potencial</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="insight-card">
+                                <div class="insight-value">BAJO</div>
+                                <div class="insight-label">Riesgo Operacional Actual</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TENDENCIAS -->
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="card p-4">
+                                <h5 class="fw-bold text-eco mb-3">Análisis de Tendencias</h5>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item"><strong>Tendencia Producción:</strong> <span class="badge bg-success">Creciente</span></li>
+                                    <li class="list-group-item"><strong>Consumo Energético:</strong> <span class="badge bg-warning">Estable</span></li>
+                                    <li class="list-group-item"><strong>Eficiencia:</strong> <span class="badge bg-success">Mejorando</span></li>
+                                    <li class="list-group-item"><strong>Calidad:</strong> <span class="badge bg-success">Excelente</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="card p-4">
+                                <h5 class="fw-bold text-eco mb-3">Patrones Detectados</h5>
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item">⚡ Mayor producción en turno matinal (+15%)</li>
+                                    <li class="list-group-item">📉 Consumo pico entre 14:00-16:00 horas</li>
+                                    <li class="list-group-item">🔧 Línea B requiere revisión de calibración</li>
+                                    <li class="list-group-item">✅ Línea C máximo desempeño histórico</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CONSULTORÍA INTELIGENTE -->
+                <section id="sec-consultoría" class="content-section d-none">
+                    <div class="mb-4">
+                        <h1 class="section-title">Consultoría Inteligente - Recomendaciones IA</h1>
+                        <span class="innovation-badge"><i class="bi bi-magic me-1"></i>Análisis Automático de Optimización</span>
+                    </div>
+
+                    <div class="alert alert-success alert-custom">
+                        <i class="bi bi-lightbulb-fill me-2"></i>
+                        <strong>Sistema de Recomendaciones</strong> - Mejoras automáticas identificadas según datos operativos
+                    </div>
+
+                    <!-- RECOMENDACIONES CRÍTICAS -->
+                    <h5 class="fw-bold text-eco mb-3 mt-4">Oportunidades de Optimización Inmediata</h5>
+                    <div class="recommendation-box">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-2">🔴 CRÍTICA: Reducir Tiempos Muertos en Línea B</h6>
+                                <p class="mb-2 text-muted">Se detectan 2.5 horas diarias de inactividad no programada. Implementar protocolo de inicio rápido.</p>
+                                <small><strong>Impacto:</strong> +320 Unidades Producidas/semana | <strong>Plazo:</strong> 3 días</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="recommendation-savings">+2,240 Unidades</div>
+                                <small class="text-muted">Proyección mensual</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recommendation-box">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-2">🟡 ALTA: Optimizar Consumo Eléctrico Pico</h6>
+                                <p class="mb-2 text-muted">Desplazar 30% de operaciones no críticas fuera de horario pico (14:00-16:00).</p>
+                                <small><strong>Impacto:</strong> $18,500 de ahorro | <strong>Plazo:</strong> 7 días</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="recommendation-savings">-$18,500</div>
+                                <small class="text-success">Ahorro trimestral</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recommendation-box">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-2">🟢 MEDIA: Calibración Preventiva Línea B</h6>
+                                <p class="mb-2 text-muted">Pequeños desajustes detectados. Mantenimiento preventivo recomendado antes de fallos.</p>
+                                <small><strong>Impacto:</strong> Previene 3-5 días de paro | <strong>Plazo:</strong> Próxima ventana</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="recommendation-savings">+8,100 Unidades</div>
+                                <small class="text-success">Prevención</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recommendation-box">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="fw-bold mb-2">🟢 BAJA: Mejorar Eficiencia Térmica</h6>
+                                <p class="mb-2 text-muted">Ajustar parámetros de temperatura para mejorar rendimiento de Línea C.</p>
+                                <small><strong>Impacto:</strong> +5% eficiencia | <strong>Plazo:</strong> 14 días</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="recommendation-savings">+245 Unidades</div>
+                                <small class="text-muted">Proyección mensual</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RESUMEN DE IMPACTO -->
+                    <div class="row g-4 mt-4">
+                        <div class="col-md-3">
+                            <div class="card p-4 text-center border-start border-success border-4">
+                                <div class="fs-4 fw-bold text-success">+10,805</div>
+                                <small class="text-muted">Producción Adicional (Unidades/mes)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-4 text-center border-start border-danger border-4">
+                                <div class="fs-4 fw-bold text-danger">-$18,500</div>
+                                <small class="text-muted">Ahorro Energético ($/trim)</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-4 text-center border-start border-primary border-4">
+                                <div class="fs-4 fw-bold text-primary">+18.2%</div>
+                                <small class="text-muted">Rentabilidad Potencial</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card p-4 text-center border-start border-warning border-4">
+                                <div class="fs-4 fw-bold text-warning">4 Semanas</div>
+                                <small class="text-muted">Tiempo Implementación</small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BENCHMARK -->
+                <section id="sec-benchmark" class="content-section d-none">
+                    <div class="mb-4">
+                        <h1 class="section-title">Benchmark Industrial</h1>
+                    </div>
+
+                    <div class="alert alert-info alert-custom">
+                        <i class="bi bi-bar-chart-fill me-2"></i>
+                        <strong>Análisis Competitivo</strong> - Comparativa de desempeño entre plantas e indicadores industriales
+                    </div>
+
+                    <!-- TABS -->
+                    <ul class="nav nav-tabs mb-4" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#benchmark-plantas">Por Plantas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#benchmark-lineas">Por Líneas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#benchmark-turnos">Por Turnos</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#benchmark-industrial">Vs. Industria</a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- PLANTAS -->
+                        <div id="benchmark-plantas" class="tab-pane fade show active">
+                            <h5 class="fw-bold text-eco mb-3">Desempeño por Planta</h5>
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥇 1</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Planta Norte</strong>
+                                        <span class="text-success fw-bold">95.2%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" style="width: 95.2%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">4,850 Unidades</div>
+                            </div>
+
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥈 2</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Planta Central</strong>
+                                        <span class="text-warning fw-bold">87.6%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" style="width: 87.6%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">4,120 Unidades</div>
+                            </div>
+
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥉 3</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Planta Oriente</strong>
+                                        <span class="text-danger fw-bold">82.1%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-danger" style="width: 82.1%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">3,890 Unidades</div>
+                            </div>
+                        </div>
+
+                        <!-- LÍNEAS -->
+                        <div id="benchmark-lineas" class="tab-pane fade">
+                            <h5 class="fw-bold text-eco mb-3">Desempeño por Línea</h5>
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥇 1</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Línea C - Planta Norte</strong>
+                                        <span class="text-success fw-bold">98.5%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" style="width: 98.5%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">1,690 Unidades</div>
+                            </div>
+
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥈 2</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Línea A - Planta Norte</strong>
+                                        <span class="text-success fw-bold">94.3%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" style="width: 94.3%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">1,620 Unidades</div>
+                            </div>
+
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥉 3</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Línea B - Planta Norte</strong>
+                                        <span class="text-warning fw-bold">88.9%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" style="width: 88.9%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">1,540 Unidades</div>
+                            </div>
+                        </div>
+
+                        <!-- TURNOS -->
+                        <div id="benchmark-turnos" class="tab-pane fade">
+                            <h5 class="fw-bold text-eco mb-3">Desempeño por Turno</h5>
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥇 1</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Turno Matutino (06:00-14:00)</strong>
+                                        <span class="text-success fw-bold">96.8%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-success" style="width: 96.8%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">1,685 Unidades</div>
+                            </div>
+
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥈 2</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Turno Vespertino (14:00-22:00)</strong>
+                                        <span class="text-warning fw-bold">91.2%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" style="width: 91.2%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">1,580 Unidades</div>
+                            </div>
+
+                            <div class="benchmark-card">
+                                <div class="benchmark-rank">🥉 3</div>
+                                <div class="benchmark-progress">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <strong>Turno Nocturno (22:00-06:00)</strong>
+                                        <span class="text-danger fw-bold">86.5%</span>
+                                    </div>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-danger" style="width: 86.5%"></div>
+                                    </div>
+                                </div>
+                                <div class="benchmark-value">1,585 Unidades</div>
+                            </div>
+                        </div>
+
+                        <!-- INDUSTRIAL -->
+                        <div id="benchmark-industrial" class="tab-pane fade">
+                            <h5 class="fw-bold text-eco mb-3">Comparativa con Estándares Industriales</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="card p-4">
+                                        <h6 class="fw-bold mb-3">Eficiencia Operativa</h6>
+                                        <div class="chart-container" style="height: 280px;">
+                                            <canvas id="chartBenchmarkEficiencia"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card p-4">
+                                        <h6 class="fw-bold mb-3">Consumo Energético (kWh por unidad)</h6>
+                                        <div class="chart-container" style="height: 280px;">
+                                            <canvas id="chartBenchmarkConsumo"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mt-3">
+                                <div class="col-md-4">
+                                    <div class="card p-3 border-start border-success border-4 text-center">
+                                        <small class="text-muted">SmartPlant vs Industria</small>
+                                        <div class="fs-5 fw-bold text-success">+8.3%</div>
+                                        <small>Desempeño superior</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card p-3 border-start border-success border-4 text-center">
+                                        <small class="text-muted">Consumo vs Benchmark</small>
+                                        <div class="fs-5 fw-bold text-success">-12.5%</div>
+                                        <small>Menor consumo</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card p-3 border-start border-success border-4 text-center">
+                                        <small class="text-muted">Posición Global</small>
+                                        <div class="fs-5 fw-bold text-success">Top 15%</div>
+                                        <small>Entre mejores plantas</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ALCANCES Y ROLES -->
+                <section id="sec-roles" class="content-section d-none">
+                    <div class="mb-4">
+                        <h1 class="section-title">Alcances y Roles Organizacionales</h1>
+                    </div>
+
+                    <div class="alert alert-info alert-custom">
+                        <i class="bi bi-shield-check me-2"></i>
+                        <strong>Matriz de Permisos y Alcances</strong> - Definición clara de responsabilidades por rol organizacional
+                    </div>
+
+                    <!-- TARJETAS DE ROLES -->
+                    <div class="row g-4 mb-4">
+                        <!-- OPERARIO -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="role-card operario">
+                                <div class="role-icon text-success">
+                                    <i class="bi bi-person-fill"></i>
+                                </div>
+                                <h5 class="fw-bold text-eco">OPERARIO</h5>
+                                <hr>
+                                <p class="small text-muted">Responsable de ejecución de operaciones en líneas de producción</p>
+                                <div class="list-group list-group-sm">
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Registrar producción</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Reportar novedades</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Registrar tiempos</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Consultar indicadores</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Ver instrucciones</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Reportar incidencias</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUPERVISOR -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="role-card supervisor">
+                                <div class="role-icon text-purple">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                                <h5 class="fw-bold text-eco">SUPERVISOR</h5>
+                                <hr>
+                                <p class="small text-muted">Supervisa operarios y valida calidad de registros</p>
+                                <div class="list-group list-group-sm">
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Validar registros</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Aprobar reportes</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Gestionar operarios</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Monitorear diario</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Generar reportes</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Revisar alertas</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- COORDINADOR -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="role-card coordinador">
+                                <div class="role-icon text-success">
+                                    <i class="bi bi-diagram-3-fill"></i>
+                                </div>
+                                <h5 class="fw-bold text-eco">COORDINADOR PRODUCCIÓN</h5>
+                                <hr>
+                                <p class="small text-muted">Coordina múltiples líneas y optimiza recursos</p>
+                                <div class="list-group list-group-sm">
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Supervisar líneas</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Comparar rendimientos</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Gestionar recursos</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Detectar cuellos</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Analizar tendencias</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Acciones correctivas</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- JEFE PLANTA -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="role-card jefe">
+                                <div class="role-icon text-primary">
+                                    <i class="bi bi-building"></i>
+                                </div>
+                                <h5 class="fw-bold text-eco">JEFE DE PLANTA</h5>
+                                <hr>
+                                <p class="small text-muted">Control total de operaciones de la planta</p>
+                                <div class="list-group list-group-sm">
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Control planta</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Evaluar metas</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Gestionar presupuestos</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Aprobar planes</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Supervisar indicadores</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Gestionar eficiencia</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GERENTE OPERACIONES -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="role-card gerente">
+                                <div class="role-icon text-info">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+                                <h5 class="fw-bold text-eco">GERENTE OPERACIONES</h5>
+                                <hr>
+                                <p class="small text-muted">Visión estratégica entre múltiples plantas</p>
+                                <div class="list-group list-group-sm">
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Visualización estratégica</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Comparar plantas</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Evaluar rentabilidad</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Control costos</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Planeación crecimiento</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Objetivos corporativos</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- DIRECTOR CORPORATIVO -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="role-card director">
+                                <div class="role-icon text-warning">
+                                    <i class="bi bi-star-fill"></i>
+                                </div>
+                                <h5 class="fw-bold text-eco">DIRECTOR CORPORATIVO</h5>
+                                <hr>
+                                <p class="small text-muted">Acceso global y decisiones estratégicas</p>
+                                <div class="list-group list-group-sm">
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Acceso global</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Indicadores ejecutivos</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Comparación empresarial</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Decisiones estratégicas</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Evaluación financiera</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Planeación corporativa</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ADMIN -->
+                        <div class="col-md-6 col-lg-4">
+                            <div class="role-card admin">
+                                <div class="role-icon text-danger">
+                                    <i class="bi bi-gear-fill"></i>
+                                </div>
+                                <h5 class="fw-bold text-eco">ADMINISTRADOR SISTEMA</h5>
+                                <hr>
+                                <p class="small text-muted">Gestión técnica y seguridad de la plataforma</p>
+                                <div class="list-group list-group-sm">
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Gestión de usuarios</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Configuración general</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Gestión de permisos</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Auditoría</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Seguridad</div>
+                                    <div class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i>Mantenimiento</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MATRIZ DE PERMISOS -->
+                    <div class="card p-4 mt-4">
+                        <h5 class="fw-bold text-eco mb-3">Matriz Detallada de Permisos</h5>
+                        <div class="table-responsive">
+                            <table class="table permission-matrix">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Funcionalidad</th>
+                                        <th class="text-center">Operario</th>
+                                        <th class="text-center">Supervisor</th>
+                                        <th class="text-center">Coordinador</th>
+                                        <th class="text-center">Jefe</th>
+                                        <th class="text-center">Gerente</th>
+                                        <th class="text-center">Director</th>
+                                        <th class="text-center">Admin</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Dashboard</strong></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Registrar Producción</strong></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Validar Registros</strong></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Generar Reportes</strong></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Benchmark</strong></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Inteligencia Predictiva</strong></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Gestionar Usuarios</strong></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Gestionar Permisos</strong></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Auditoría del Sistema</strong></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-x">✗</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                        <td class="text-center"><span class="permission-check">✓</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ORGANIGRAMA -->
+                    <div class="card p-4 mt-4">
+                        <h5 class="fw-bold text-eco mb-4">Estructura Organizacional</h5>
+                        <div class="text-center">
+                            <div class="org-box mb-3" style="width: 100%; max-width: 400px; margin-left: auto; margin-right: auto;">
+                                <i class="bi bi-star-fill me-2"></i>DIRECTOR CORPORATIVO
+                            </div>
+                            <div class="mb-3" style="height: 20px; border-left: 2px solid #636B2F; margin-left: auto; margin-right: auto; width: 2px;"></div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-md-3">
+                                    <div class="org-box">Gerente Operaciones</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="org-box">Jefe Planta</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="org-box">Administrador</div>
+                                </div>
+                            </div>
+                            <div class="mb-3" style="height: 20px; border-top: 2px solid #636B2F; margin-left: auto; margin-right: auto; width: 90%;"></div>
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <div class="org-box">Coordinador Producción</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="org-box">Supervisor</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="org-box">Operario</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- BASE DE DATOS -->
+                <section id="sec-base-datos" class="content-section d-none">
+                    <div class="mb-4">
+                        <h1 class="section-title">Consola Base de Datos (LocalStorage)</h1>
+                    </div>
+
+                    <div class="alert alert-warning alert-custom">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Almacenamiento Local</strong> - Los datos se persisten en LocalStorage del navegador
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="card p-4 bg-dark text-light">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0"><i class="bi bi-table me-2"></i>Tabla: PRODUCCION</h6>
+                                    <button class="btn btn-sm btn-outline-light" onclick="exportarJSON('produccion')"><i class="bi bi-download me-1"></i>Exportar</button>
+                                </div>
+                                <pre class="bg-black text-success p-3 rounded font-monospace scrollbar-custom" style="max-height: 250px; overflow-y: auto;" id="json-produccion">// Cargando datos...</pre>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="card p-4 bg-dark text-light">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0"><i class="bi bi-table me-2"></i>Tabla: USUARIOS</h6>
+                                    <button class="btn btn-sm btn-outline-light" onclick="exportarJSON('usuarios')"><i class="bi bi-download me-1"></i>Exportar</button>
+                                </div>
+                                <pre class="bg-black text-info p-3 rounded font-monospace scrollbar-custom" style="max-height: 250px; overflow-y: auto;" id="json-usuarios">// Cargando datos...</pre>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="card p-4 bg-dark text-light">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0"><i class="bi bi-table me-2"></i>Tabla: INVENTARIO</h6>
+                                    <button class="btn btn-sm btn-outline-light" onclick="exportarJSON('inventario')"><i class="bi bi-download me-1"></i>Exportar</button>
+                                </div>
+                                <pre class="bg-black text-warning p-3 rounded font-monospace scrollbar-custom" style="max-height: 250px; overflow-y: auto;" id="json-inventario">// Cargando datos...</pre>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODALES -->
+    <!-- Modal Configuración -->
+    <div class="modal fade" id="modalConfiguracion" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-eco text-white">
+                    <h5 class="modal-title">Configuración del Sistema</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Rol Actual</label>
+                        <select id="selectRol" class="form-select" onchange="cambiarRol()">
+                            <option value="operario">Operario</option>
+                            <option value="supervisor" selected>Supervisor</option>
+                            <option value="coordinador">Coordinador de Producción</option>
+                            <option value="jefe">Jefe de Planta</option>
+                            <option value="gerente">Gerente de Operaciones</option>
+                            <option value="director">Director Corporativo</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tema</label>
+                        <select class="form-select">
+                            <option selected>Corporativo Ecopetrol</option>
+                            <option>Modo Claro</option>
+                            <option>Modo Oscuro</option>
+                        </select>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" checked id="notificaciones">
+                        <label class="form-check-label" for="notificaciones">
+                            Habilitar notificaciones
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-eco" data-bs-dismiss="modal">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Producción -->
+    <div class="modal fade" id="modalProduccion" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-eco text-white">
+                    <h5 class="modal-title">Nuevo Registro de Producción</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formProduccion">
+                        <div class="mb-3">
+                            <label class="form-label">Fecha</label>
+                            <input type="date" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Línea</label>
+                            <select class="form-select" required>
+                                <option>Línea A</option>
+                                <option>Línea B</option>
+                                <option>Línea C</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Producción (Unidades)</label>
+                            <input type="number" class="form-control" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Energía (kW/h)</label>
+                            <input type="number" class="form-control" min="0" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-eco" data-bs-dismiss="modal" onclick="guardarProduccion()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Inventario -->
+    <div class="modal fade" id="modalInventario" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-eco text-white">
+                    <h5 class="modal-title">Nuevo Activo</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formInventario">
+                        <div class="mb-3">
+                            <label class="form-label">Máquina</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ubicación</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Estado</label>
+                            <select class="form-select" required>
+                                <option>Operativa</option>
+                                <option>Mantenimiento</option>
+                                <option>Fuera de Servicio</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-eco" data-bs-dismiss="modal">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Usuario -->
+    <div class="modal fade" id="modalUsuario" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-eco text-white">
+                    <h5 class="modal-title">Nuevo Usuario</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formUsuario">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Usuario</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Rol</label>
+                            <select class="form-select" required>
+                                <option>Operario</option>
+                                <option>Supervisor</option>
+                                <option>Coordinador</option>
+                                <option>Jefe</option>
+                                <option>Gerente</option>
+                                <option>Director</option>
+                                <option>Admin</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-eco" data-bs-dismiss="modal">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // === DATOS GLOBALES ===
+        const baseDatos = {
+            produccion: [
+                { id: 1, fecha: '2026-05-25', linea: 'A', Unidades: 1620, energia: 2410, eficiencia: 67.2 },
+                { id: 2, fecha: '2026-05-26', linea: 'B', Unidades: 1540, energia: 2390, eficiencia: 64.4 },
+                { id: 3, fecha: '2026-05-27', linea: 'C', Unidades: 1690, energia: 2520, eficiencia: 67.1 }
+            ],
+            usuarios: [
+                { id: 1, nombre: 'Carlos Martínez', usuario: 'cmartinez', email: 'carlos@ecopetrol.com', rol: 'Supervisor', estado: 'Activo' },
+                { id: 2, nombre: 'María García', usuario: 'mgarcia', email: 'maria@ecopetrol.com', rol: 'Operario', estado: 'Activo' },
+                { id: 3, nombre: 'Juan López', usuario: 'jlopez', email: 'juan@ecopetrol.com', rol: 'Coordinador', estado: 'Activo' }
+            ],
+            inventario: [
+                { id: 1, maquina: 'Bomba Extractora A-1', ubicacion: 'Planta Norte', estado: 'Operativa', revision: '2026-05-20', mantenimiento: '2026-06-20' },
+                { id: 2, maquina: 'Compresor B-2', ubicacion: 'Estación Centro', estado: 'Mantenimiento', revision: '2026-05-15', mantenimiento: '2026-06-15' },
+                { id: 3, maquina: 'Separador C-3', ubicacion: 'Área de Producción', estado: 'Operativa', revision: '2026-05-22', mantenimiento: '2026-06-22' },
+                { id: 4, maquina: 'Compresor A-2', ubicacion: 'Planta Norte', estado: 'Operativa', revision: '2026-05-21', mantenimiento: '2026-06-21' },
+                { id: 5, maquina: 'Válvula B-1', ubicacion: 'Estación Centro', estado: 'Operativa', revision: '2026-05-18', mantenimiento: '2026-06-18' },
+                { id: 6, maquina: 'Sensor C-2', ubicacion: 'Área de Producción', estado: 'Fuera de Servicio', revision: '2026-05-10', mantenimiento: '2026-07-10' },
+                { id: 7, maquina: 'Turbina A-3', ubicacion: 'Planta Norte', estado: 'Operativa', revision: '2026-05-23', mantenimiento: '2026-06-23' },
+                { id: 8, maquina: 'Filtro B-3', ubicacion: 'Estación Centro', estado: 'Operativa', revision: '2026-05-19', mantenimiento: '2026-06-19' },
+                { id: 9, maquina: 'Bomba C-1', ubicacion: 'Área de Producción', estado: 'Mantenimiento', revision: '2026-05-17', mantenimiento: '2026-06-17' },
+                { id: 10, maquina: 'Controlador A-4', ubicacion: 'Planta Norte', estado: 'Operativa', revision: '2026-05-24', mantenimiento: '2026-06-24' }
+            ]
+        };
+
+        // === INICIALIZACIÓN ===
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarDatos();
+            inicializarGraficos();
+            configurarNavegacion();
+            actualizarReloj();
+            actualizarJSON();
+            setInterval(actualizarReloj, 1000);
+        });
+
+        // === RELOJ ===
+        function actualizarReloj() {
+            const ahora = new Date();
+            document.getElementById('current-time').textContent = ahora.toLocaleTimeString('es-ES');
+        }
+
+        // === NAVEGACIÓN ===
+        function configurarNavegacion() {
+            document.querySelectorAll('[data-target]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = this.getAttribute('data-target');
+                    mostrarSeccion(target);
+                    document.querySelectorAll('[data-target]').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function mostrarSeccion(seccionId) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.add('d-none'));
+            document.getElementById(seccionId).classList.remove('d-none');
+        }
+
+        // === DATOS ===
+        function cargarDatos() {
+            // Producción
+            const tabProd = document.getElementById('tablaProduccion');
+            tabProd.innerHTML = baseDatos.produccion.map(p => `
+                <tr>
+                    <td>${p.fecha}</td>
+                    <td>${p.linea}</td>
+                    <td>${p.Unidades}</td>
+                    <td>${p.energia}</td>
+                    <td>${p.eficiencia}%</td>
+                    <td><span class="badge bg-success">Estable</span></td>
+                </tr>
+            `).join('');
+
+            // Usuarios
+            const tabUsr = document.getElementById('tablaUsuarios');
+            tabUsr.innerHTML = baseDatos.usuarios.map(u => `
+                <tr>
+                    <td>${u.nombre}</td>
+                    <td>${u.usuario}</td>
+                    <td><span class="badge bg-info">${u.rol}</span></td>
+                    <td>${u.email}</td>
+                    <td><span class="badge bg-success">${u.estado}</span></td>
+                    <td>${new Date(2026, 4, 25).toLocaleDateString('es-ES')}</td>
+                </tr>
+            `).join('');
+
+            // Inventario
+            const tabInv = document.getElementById('tablaInventario');
+            tabInv.innerHTML = baseDatos.inventario.map(i => `
+                <tr>
+                    <td>${i.id}</td>
+                    <td>${i.maquina}</td>
+                    <td>${i.ubicacion}</td>
+                    <td><span class="badge ${i.estado === 'Operativa' ? 'bg-success' : i.estado === 'Mantenimiento' ? 'bg-warning' : 'bg-danger'}">${i.estado}</span></td>
+                    <td>${i.revision}</td>
+                    <td>${i.mantenimiento}</td>
+                </tr>
+            `).join('');
+        }
+
+        // === GRÁFICOS ===
+        let chartsInstances = {};
+
+        function inicializarGraficos() {
+            // Gráfico Producción
+            chartsInstances.produccion = new Chart(document.getElementById('chartProduccion'), {
+                type: 'line',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                    datasets: [
+                        {
+                            label: 'Unidades',
+                            data: [1480, 1520, 1620, 1540, 1590, 1690, 1620],
+                            borderColor: '#96ac60',
+                            backgroundColor: 'rgba(150, 172, 96, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Energía (x100)',
+                            data: [23, 24, 24, 23, 25, 25, 24],
+                            borderColor: '#0d6efd',
+                            backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: {
+                        y: { beginAtZero: true },
+                        y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false } }
+                    }
+                }
+            });
+
+            // Gráfico Líneas
+            chartsInstances.lineas = new Chart(document.getElementById('chartLineas'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Línea A', 'Línea B', 'Línea C'],
+                    datasets: [{
+                        data: [1620, 1540, 1690],
+                        backgroundColor: ['#198754', '#ffc107', '#0d6efd']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Gráfico Eficiencia
+            chartsInstances.eficiencia = new Chart(document.getElementById('chartEficiencia'), {
+                type: 'radar',
+                data: {
+                    labels: ['Producción', 'Energía', 'Calidad', 'Disponibilidad', 'Seguridad'],
+                    datasets: [{
+                        label: 'Desempeño',
+                        data: [94.8, 87.5, 87.3, 98.2, 95.0],
+                        borderColor: '#96ac60',
+                        backgroundColor: 'rgba(150, 172, 96, 0.2)'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Gráfico Consumo
+            chartsInstances.consumo = new Chart(document.getElementById('chartConsumo'), {
+                type: 'bar',
+                data: {
+                    labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+                    datasets: [
+                        {
+                            label: 'Producción (x100)',
+                            data: [14.8, 15.2, 16.2, 15.4, 15.9, 16.9, 16.2],
+                            backgroundColor: '#96ac60'
+                        },
+                        {
+                            label: 'Consumo',
+                            data: [2340, 2390, 2410, 2380, 2450, 2520, 2420],
+                            backgroundColor: '#0d6efd',
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true },
+                        y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false } }
+                    }
+                }
+            });
+
+            // Pronóstico
+            chartsInstances.pronostico = new Chart(document.getElementById('chartPronostico'), {
+                type: 'line',
+                data: {
+                    labels: ['Hoy', '+1d', '+2d', '+3d', '+4d', '+5d', '+6d'],
+                    datasets: [{
+                        label: 'Producción Proyectada',
+                        data: [1620, 1680, 1750, 1820, 1890, 1950, 2010],
+                        borderColor: '#96ac60',
+                        backgroundColor: 'rgba(150, 172, 96, 0.2)',
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: 3
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Anomalías
+            chartsInstances.anomalias = new Chart(document.getElementById('chartAnomalias'), {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Normal',
+                            data: [
+                                { x: 2400, y: 1600 },
+                                { x: 2390, y: 1540 },
+                                { x: 2410, y: 1620 },
+                                { x: 2380, y: 1480 },
+                                { x: 2450, y: 1590 }
+                            ],
+                            backgroundColor: '#198754'
+                        },
+                        {
+                            label: 'Anomalía Detectada',
+                            data: [{ x: 2100, y: 1200 }],
+                            backgroundColor: '#dc3545'
+                        }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Benchmark Eficiencia
+            chartsInstances.benchmarkEficiencia = new Chart(document.getElementById('chartBenchmarkEficiencia'), {
+                type: 'bar',
+                data: {
+                    labels: ['SmartPlant', 'Estándar Industrial', 'Competidor A', 'Competidor B'],
+                    datasets: [{
+                        label: 'Eficiencia (%)',
+                        data: [95.2, 88.5, 84.2, 91.3],
+                        backgroundColor: ['#96ac60', '#0d6efd', '#ffc107', '#dc3545']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y' }
+            });
+
+            // Benchmark Consumo
+            chartsInstances.benchmarkConsumo = new Chart(document.getElementById('chartBenchmarkConsumo'), {
+                type: 'bar',
+                data: {
+                    labels: ['SmartPlant', 'Estándar Industrial', 'Competidor A', 'Competidor B'],
+                    datasets: [{
+                        label: 'kWh por unidad',
+                        data: [1.48, 1.68, 1.92, 1.58],
+                        backgroundColor: ['#96ac60', '#0d6efd', '#ffc107', '#dc3545']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y' }
+            });
+        }
+
+        // === FUNCIONES AUXILIARES ===
+        function actualizarDatos() {
+            location.reload();
+        }
+
+        function guardarProduccion() {
+            alert('Registro guardado exitosamente');
+        }
+
+        function cambiarRol() {
+            const rol = document.getElementById('selectRol').value;
+            console.log('Rol cambiado a:', rol);
+        }
+
+        function exportarJSON(tabla) {
+            const data = JSON.stringify(baseDatos[tabla], null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${tabla}.json`;
+            a.click();
+        }
+
+        function actualizarJSON() {
+            document.getElementById('json-produccion').textContent = JSON.stringify(baseDatos.produccion, null, 2);
+            document.getElementById('json-usuarios').textContent = JSON.stringify(baseDatos.usuarios, null, 2);
+            document.getElementById('json-inventario').textContent = JSON.stringify(baseDatos.inventario, null, 2);
+        }
+    </script>
+</body>
+
+</html>
